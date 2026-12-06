@@ -23,7 +23,7 @@ for abi in "${ABIS[@]}"; do
   echo "解开 Python ${PY_VERSION}（${abi}）"
   rm -rf "$OUT"
   mkdir -p "$OUT"
-  tar -xzf "$WORK/dl/python/python-$PY_VERSION-$arch-linux-android.tar.gz" -C "$OUT" prefix README.md
+  tar -xzf "$WORK/dl/python/python-$PY_VERSION-$arch-linux-android.tar.gz" -C "$OUT" ./prefix ./README.md
   echo "$PY_VERSION" >"$OUT/VERSION"
 done
 
