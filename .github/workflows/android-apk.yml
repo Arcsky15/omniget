@@ -1,0 +1,204 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'APK variant to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - release
+          - debug
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: '28.2.13676358'
+  CARGO_INCREMENTAL: 0
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            ninja-build \
+            pkg-config \
+            gnupg \
+            zip \
+            rsync \
+            python3-venv \
+            nasm \
+            perl
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK components (API 37, Build Tools 37, NDK)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          fi
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0" \
+            "ndk;${NDK_VERSION}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain & Android targets
+        run: |
+          rustup toolchain install
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android x86_64-linux-android
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      - name: Cache Rust mobile workspace
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './mobile'
+
+      - name: Cache Android engine source downloads
+        uses: actions/cache@v4
+        with:
+          path: mobile/target/android-engine/dl
+          key: android-engine-dl-${{ hashFiles('mobile/scripts/android-engine/env.sh') }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure scripts are executable
+        run: |
+          chmod +x mobile/scripts/build-rust-android.sh
+          chmod +x mobile/scripts/android-engine/*.sh
+          chmod +x mobile/android/gradlew
+
+      - name: Build Android download engine (Python, yt-dlp, QuickJS, FFmpeg)
+        run: bash mobile/scripts/android-engine/build.sh
+
+      - name: Build Rust Android core & UniFFI Kotlin bindings
+        run: bash mobile/scripts/build-rust-android.sh
+
+      - name: Assemble Android APKs
+        working-directory: mobile/android
+        env:
+          BUILD_TYPE: ${{ inputs.build_type || 'both' }}
+        run: |
+          TASKS=()
+          if [ "$BUILD_TYPE" = "debug" ] || [ "$BUILD_TYPE" = "both" ]; then
+            TASKS+=(":app:assembleDebug")
+          fi
+          if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "both" ]; then
+            TASKS+=(":app:assembleRelease" "-x" "lintVitalRelease" "-x" "lintVitalAnalyzeRelease")
+          fi
+          ./gradlew "${TASKS[@]}" --no-daemon --stacktrace
+
+      - name: Sign Release APKs & collect outputs
+        env:
+          BUILD_TYPE: ${{ inputs.build_type || 'both' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$GITHUB_WORKSPACE/dist-apks"
+          mkdir -p "$OUT_DIR"
+
+          VERSION="$(awk -F'"' '/versionName/ {print $2; exit}' mobile/android/app/build.gradle.kts)"
+          VERSION="${VERSION:-dev}"
+
+          if [ "$BUILD_TYPE" = "debug" ] || [ "$BUILD_TYPE" = "both" ]; then
+            for apk in mobile/android/app/build/outputs/apk/debug/*.apk; do
+              [ -f "$apk" ] || continue
+              base="$(basename "$apk")"
+              abi="$(echo "$base" | sed -E 's/^app-(.*)-debug\.apk$/\1/')"
+              cp "$apk" "$OUT_DIR/omniget-${VERSION}-${abi}-debug.apk"
+            done
+          fi
+
+          if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "both" ]; then
+            APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+            KEYSTORE="$RUNNER_TEMP/omniget-release.jks"
+            if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+              echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+              KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+              KEY_ALIAS="$ANDROID_KEY_ALIAS"
+              KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+            else
+              KS_PASS="omniget-ci-signing"
+              KEY_ALIAS="omniget"
+              KEY_PASS="$KS_PASS"
+              keytool -genkeypair -v \
+                -keystore "$KEYSTORE" \
+                -storetype PKCS12 \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -alias "$KEY_ALIAS" \
+                -storepass "$KS_PASS" \
+                -keypass "$KEY_PASS" \
+                -dname "CN=OmniGet Community Build, OU=Android, O=OmniGet, L=Local, ST=Local, C=US"
+            fi
+
+            for apk in mobile/android/app/build/outputs/apk/release/*.apk; do
+              [ -f "$apk" ] || continue
+              base="$(basename "$apk")"
+              abi="$(echo "$base" | sed -E 's/^app-(.*)-release(-unsigned)?\.apk$/\1/')"
+              dest="$OUT_DIR/omniget-${VERSION}-${abi}-release.apk"
+              "$APKSIGNER" sign \
+                --ks "$KEYSTORE" \
+                --ks-key-alias "$KEY_ALIAS" \
+                --ks-pass "pass:$KS_PASS" \
+                --key-pass "pass:$KEY_PASS" \
+                --out "$dest" \
+                "$apk"
+              "$APKSIGNER" verify --verbose "$dest"
+            done
+          fi
+
+          (cd "$OUT_DIR" && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh "$OUT_DIR"
+          cat "$OUT_DIR/SHA256SUMS.txt"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: omniget-android-apks
+          path: dist-apks/
+          retention-days: 30
+          if-no-files-found: error

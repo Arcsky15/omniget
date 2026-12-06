@@ -57,6 +57,6 @@ mobile_check_paths() {
 # 文件大小（字节）和 MB
 mobile_size() {
   local b
-  b=$(stat -f %z "$1")
+  if stat -f %z "$1" >/dev/null 2>&1; then b=$(stat -f %z "$1"); else b=$(stat -c %s "$1"); fi
   echo "$b 字节（$(awk -v b="$b" 'BEGIN{printf "%.1f", b/1000000}') MB）  $1"
 }
