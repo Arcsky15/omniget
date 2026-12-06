@@ -270,7 +270,7 @@ object OmniGetRuntime {
   fun engineInstalled(): Boolean = File(OmniGetEngine.nativeLibDir(app), "libytdlp.so").exists()
 
   private fun notReady() = MobileException.Failed(
-    MobileFailure(code = "tool", message = initError ?: "OmniGet core not ready", action = "repair", raw = initError.orEmpty(), site = null, reason = null, brief = null, startsAt = null),
+    MobileFailure(code = "tool", message = initError ?: "ArcGet core not ready", action = "repair", raw = initError.orEmpty(), site = null, reason = null, brief = null, startsAt = null),
   )
 
   val sdk: Int get() = Build.VERSION.SDK_INT

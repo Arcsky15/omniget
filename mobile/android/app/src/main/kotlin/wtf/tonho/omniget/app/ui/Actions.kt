@@ -134,7 +134,7 @@ class AppJobActions(
 
 fun copy(context: Context, text: String) {
   val cm = context.getSystemService(ClipboardManager::class.java)
-  cm.setPrimaryClip(ClipData.newPlainText("OmniGet", text))
+  cm.setPrimaryClip(ClipData.newPlainText("ArcGet", text))
 }
 
 /**

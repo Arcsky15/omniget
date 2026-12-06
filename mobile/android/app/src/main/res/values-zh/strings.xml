@@ -6,7 +6,7 @@
  演示数据（任务标题、错误原文）不在这里：接上 Rust 核心以后它们来自数据。
 -->
 <resources>
-  <string name="share_label">用 OmniGet 下载</string>
+  <string name="share_label">用 ArcGet 下载</string>
 
   <!-- ───── 标签（BRIEF 2.2：只有图标，读屏念这些） ───── -->
   <string name="tab_downloads">下载</string>
@@ -92,10 +92,10 @@
   <string name="variant_sd">标清</string>
 
   <!-- 保存到哪（桌面端 saveDirOf 的手机版） -->
-  <string name="dir_music">音乐 › OmniGet</string>
-  <string name="dir_movies">影片 › OmniGet</string>
-  <string name="dir_files">文件 › OmniGet</string>
-  <string name="dir_photos">相册 › OmniGet</string>
+  <string name="dir_music">音乐 › ArcGet</string>
+  <string name="dir_movies">影片 › ArcGet</string>
+  <string name="dir_files">文件 › ArcGet</string>
+  <string name="dir_photos">相册 › ArcGet</string>
 
   <!-- 步骤（桌面端 flowOf / stepsOf） -->
   <string name="step_probe">读取视频信息</string>
@@ -226,7 +226,7 @@
   <string name="computers_connect_sub">配好以后，手机上的链接可以交给电脑下，也能看电脑上的素材库</string>
   <string name="computers_step1">在电脑上打开 OmniGet › 设置 › 手机，打开「让手机连接」</string>
   <string name="computers_step2">用这台手机扫电脑上的二维码</string>
-  <string name="computers_step3">好了。以后打开 OmniGet 会自动连上</string>
+  <string name="computers_step3">好了。以后打开 ArcGet 会自动连上</string>
   <string name="computers_scan">扫码配对</string>
   <string name="computers_nearby">附近的电脑</string>
   <string name="computers_nearby_footer">和这台手机在同一个 Wi-Fi 下、打开了「让手机连接」的电脑</string>
@@ -257,7 +257,7 @@
 
   <!-- ───── 设置（BRIEF 07） ───── -->
   <string name="set_downloads">下载</string>
-  <string name="set_downloads_footer">视频和图片存进相册里的 OmniGet，声音存进音乐里的 OmniGet 文件夹</string>
+  <string name="set_downloads_footer">视频和图片存进相册里的 ArcGet，声音存进音乐里的 ArcGet 文件夹</string>
   <string name="set_save_to">存到</string>
   <string name="set_save_to_value">相册和音乐</string>
   <string name="set_quality">默认清晰度</string>
@@ -297,7 +297,7 @@
   <string name="lic_use_sites">网站图标</string>
 
   <!-- ───── 分享卡片（BRIEF 08） ───── -->
-  <string name="share_title">OmniGet</string>
+  <string name="share_title">ArcGet</string>
   <string name="share_to">下载到</string>
   <string name="share_to_mac">电脑</string>
   <string name="share_to_phone">手机</string>
@@ -329,7 +329,7 @@
   <string name="notify_channel">下载进度</string>
   <string name="notify_queued">排队中 · %1$d 个</string>
   <string name="notify_quota_title">今天的后台下载时间用完了</string>
-  <string name="notify_quota_text">Android 每天只给后台下载 6 小时。打开 OmniGet 会接着下，下好的部分都留着</string>
+  <string name="notify_quota_text">Android 每天只给后台下载 6 小时。打开 ArcGet 会接着下，下好的部分都留着</string>
   <!-- 遥控电脑 -->
   <string name="job_waiting_mac">等电脑上线 · 回到同一个 Wi-Fi 后自动发过去</string>
   <string name="pair_no_camera">没有相机权限：可以在系统设置里打开，或者从图片识别、输入 6 位数</string>

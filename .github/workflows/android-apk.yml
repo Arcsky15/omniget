@@ -12,13 +12,18 @@ on:
           - both
           - release
           - debug
+      release_tag:
+        description: 'Optional GitHub Release tag to publish APKs directly (e.g. arcget-v1.0.3)'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: android-apk-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   NDK_VERSION: '28.2.13676358'
@@ -149,21 +154,21 @@ jobs:
               [ -f "$apk" ] || continue
               base="$(basename "$apk")"
               abi="$(echo "$base" | sed -E 's/^app-(.*)-debug\.apk$/\1/')"
-              cp "$apk" "$OUT_DIR/omniget-${VERSION}-${abi}-debug.apk"
+              cp "$apk" "$OUT_DIR/arcget-${VERSION}-${abi}-debug.apk"
             done
           fi
 
           if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "both" ]; then
             APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
-            KEYSTORE="$RUNNER_TEMP/omniget-release.jks"
+            KEYSTORE="$RUNNER_TEMP/arcget-release.jks"
             if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
               echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
               KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
               KEY_ALIAS="$ANDROID_KEY_ALIAS"
               KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
             else
-              KS_PASS="omniget-ci-signing"
-              KEY_ALIAS="omniget"
+              KS_PASS="arcget-ci-signing"
+              KEY_ALIAS="arcget"
               KEY_PASS="$KS_PASS"
               keytool -genkeypair -v \
                 -keystore "$KEYSTORE" \
@@ -174,14 +179,14 @@ jobs:
                 -alias "$KEY_ALIAS" \
                 -storepass "$KS_PASS" \
                 -keypass "$KEY_PASS" \
-                -dname "CN=OmniGet Community Build, OU=Android, O=OmniGet, L=Local, ST=Local, C=US"
+                -dname "CN=ArcGet Build, OU=Android, O=ArcGet, L=Local, ST=Local, C=US"
             fi
 
             for apk in mobile/android/app/build/outputs/apk/release/*.apk; do
               [ -f "$apk" ] || continue
               base="$(basename "$apk")"
               abi="$(echo "$base" | sed -E 's/^app-(.*)-release(-unsigned)?\.apk$/\1/')"
-              dest="$OUT_DIR/omniget-${VERSION}-${abi}-release.apk"
+              dest="$OUT_DIR/arcget-${VERSION}-${abi}-release.apk"
               "$APKSIGNER" sign \
                 --ks "$KEYSTORE" \
                 --ks-key-alias "$KEY_ALIAS" \
@@ -190,8 +195,15 @@ jobs:
                 --out "$dest" \
                 "$apk"
               "$APKSIGNER" verify --verbose "$dest"
+              rm -f "${dest}.idsig"
             done
           fi
+
+          AAPT2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
+          for apk in "$OUT_DIR"/*.apk; do
+            echo "=== $(basename "$apk") ==="
+            "$AAPT2" dump badging "$apk" | grep -E '^(package:|application-label)'
+          done
 
           (cd "$OUT_DIR" && sha256sum *.apk > SHA256SUMS.txt)
           ls -lh "$OUT_DIR"
@@ -200,7 +212,42 @@ jobs:
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: omniget-android-apks
+          name: arcget-android-apks
           path: dist-apks/
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          VERSION="$(awk -F'"' '/versionName/ {print $2; exit}' mobile/android/app/build.gradle.kts)"
+          VERSION="${VERSION:-dev}"
+          NOTES=$(cat <<EOF
+          Android APK build of **ArcGet** (based on \`tonhowtf/omniget\`, v${VERSION}) built via GitHub Actions.
+
+          ### Recommended APK
+          - **Modern Android phones (\`arm64-v8a\`):** \`arcget-${VERSION}-arm64-v8a-release.apk\`
+          - **Android Emulators / x86_64:** \`arcget-${VERSION}-x86_64-release.apk\`
+
+          ### Details
+          - App Name: \`ArcGet\`
+          - Package ID: \`wtf.tonho.omniget\`
+          - Android version: 8.0+ (\`minSdk 26\`, \`targetSdk 36\`)
+          - Includes embedded download engine (\`Python 3.14\` + \`yt-dlp\` + \`QuickJS\` + \`FFmpeg\`) and Rust core.
+          - Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
+          )
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist-apks/*.apk dist-apks/SHA256SUMS.txt --clobber
+            gh release edit "$RELEASE_TAG" --title "ArcGet Android v${VERSION}" --notes "$NOTES"
+          else
+            gh release create "$RELEASE_TAG" \
+              --target "$GITHUB_SHA" \
+              --title "ArcGet Android v${VERSION}" \
+              --notes "$NOTES" \
+              dist-apks/*.apk dist-apks/SHA256SUMS.txt
+          fi

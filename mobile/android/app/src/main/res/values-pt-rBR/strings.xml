@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Brazilian Portuguese. Desktop menu paths ("Configurações › Celulares") must match the desktop app wording. -->
 <resources>
-  <string name="share_label">Baixar com o OmniGet</string>
+  <string name="share_label">Baixar com o ArcGet</string>
   <string name="tab_downloads">Downloads</string>
   <string name="tab_library">Biblioteca</string>
   <string name="tab_search">Buscar</string>
@@ -63,10 +63,10 @@
   <string name="variant_saver">Economia de dados</string>
   <string name="variant_hd">HD</string>
   <string name="variant_sd">SD</string>
-  <string name="dir_music">Música › OmniGet</string>
-  <string name="dir_movies">Filmes › OmniGet</string>
-  <string name="dir_files">Arquivos › OmniGet</string>
-  <string name="dir_photos">Fotos › OmniGet</string>
+  <string name="dir_music">Música › ArcGet</string>
+  <string name="dir_movies">Filmes › ArcGet</string>
+  <string name="dir_files">Arquivos › ArcGet</string>
+  <string name="dir_photos">Fotos › ArcGet</string>
   <string name="step_probe">Ler informações do vídeo</string>
   <string name="step_pick_variant">Escolher qualidade</string>
   <string name="step_pick_quality">Escolher qualidade</string>
@@ -177,7 +177,7 @@
   <string name="computers_connect_sub">Depois de parear, os links do celular podem ser baixados pelo computador, e você pode ver a biblioteca do computador</string>
   <string name="computers_step1">No computador, abra OmniGet › Configurações › Celulares e ative “Permitir que celulares se conectem a este computador”</string>
   <string name="computers_step2">Escaneie o QR code do computador com este celular</string>
-  <string name="computers_step3">Pronto. A partir daí o OmniGet conecta sozinho</string>
+  <string name="computers_step3">Pronto. A partir daí o ArcGet conecta sozinho</string>
   <string name="computers_scan">Escanear para parear</string>
   <string name="computers_nearby">Computadores por perto</string>
   <string name="computers_nearby_footer">Computadores no mesmo Wi-Fi deste celular com “Permitir que celulares se conectem” ativado</string>
@@ -202,7 +202,7 @@
   <string name="pair_rescan">Escanear de novo</string>
   <string name="pair_code_a11y">Código de pareamento, %1$d dígitos digitados</string>
   <string name="set_downloads">Downloads</string>
-  <string name="set_downloads_footer">Vídeos e imagens vão para OmniGet em Fotos, áudio vai para a pasta OmniGet em Música</string>
+  <string name="set_downloads_footer">Vídeos e imagens vão para ArcGet em Fotos, áudio vai para a pasta ArcGet em Música</string>
   <string name="set_save_to">Salvar em</string>
   <string name="set_save_to_value">Fotos e Música</string>
   <string name="set_quality">Qualidade padrão</string>
@@ -240,7 +240,7 @@
   <string name="lic_use_fonts">Fontes</string>
   <string name="lic_use_icons">Ícones</string>
   <string name="lic_use_sites">Ícones dos sites</string>
-  <string name="share_title">OmniGet</string>
+  <string name="share_title">ArcGet</string>
   <string name="share_to">Baixar em</string>
   <string name="share_to_mac">Computador</string>
   <string name="share_to_phone">Celular</string>
@@ -270,7 +270,7 @@
   <string name="notify_channel">Progresso dos downloads</string>
   <string name="notify_queued">Na fila · %1$d</string>
   <string name="notify_quota_title">O tempo de download em segundo plano de hoje acabou</string>
-  <string name="notify_quota_text">O Android permite 6 horas de download em segundo plano por dia. Abra o OmniGet para continuar; o que já foi baixado fica guardado</string>
+  <string name="notify_quota_text">O Android permite 6 horas de download em segundo plano por dia. Abra o ArcGet para continuar; o que já foi baixado fica guardado</string>
   <!-- Remote control of the computer -->
   <string name="job_waiting_mac">Esperando o computador · enviado quando você voltar ao mesmo Wi-Fi</string>
   <string name="pair_no_camera">Sem acesso à câmera. Ative nas configurações do sistema, ou leia o código de uma imagem ou digite os 6 dígitos</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- English (default). "Manage Computers › Add Computer" and "pairing code" must match the wording the desktop app uses under Settings › Phones. -->
 <resources>
-  <string name="app_name" translatable="false">OmniGet</string>
-  <string name="share_label">Download with OmniGet</string>
+  <string name="app_name" translatable="false">ArcGet</string>
+  <string name="share_label">Download with ArcGet</string>
   <string name="tab_downloads">Downloads</string>
   <string name="tab_library">Library</string>
   <string name="tab_search">Search</string>
@@ -64,10 +64,10 @@
   <string name="variant_saver">Data saver</string>
   <string name="variant_hd">HD</string>
   <string name="variant_sd">SD</string>
-  <string name="dir_music">Music › OmniGet</string>
-  <string name="dir_movies">Movies › OmniGet</string>
-  <string name="dir_files">Files › OmniGet</string>
-  <string name="dir_photos">Photos › OmniGet</string>
+  <string name="dir_music">Music › ArcGet</string>
+  <string name="dir_movies">Movies › ArcGet</string>
+  <string name="dir_files">Files › ArcGet</string>
+  <string name="dir_photos">Photos › ArcGet</string>
   <string name="step_probe">Get video info</string>
   <string name="step_pick_variant">Choose quality</string>
   <string name="step_pick_quality">Choose quality</string>
@@ -178,7 +178,7 @@
   <string name="computers_connect_sub">Once paired, links on your phone can be downloaded by the computer, and you can browse the computer’s library</string>
   <string name="computers_step1">On the computer, open OmniGet › Settings › Phones and turn on “Let phones connect to this computer”</string>
   <string name="computers_step2">Scan the QR code on the computer with this phone</string>
-  <string name="computers_step3">Done. OmniGet connects by itself from then on</string>
+  <string name="computers_step3">Done. ArcGet connects by itself from then on</string>
   <string name="computers_scan">Scan to Pair</string>
   <string name="computers_nearby">Nearby computers</string>
   <string name="computers_nearby_footer">Computers on the same Wi-Fi as this phone with “Let phones connect” turned on</string>
@@ -203,7 +203,7 @@
   <string name="pair_rescan">Scan Again</string>
   <string name="pair_code_a11y">Pairing code, %1$d digits entered</string>
   <string name="set_downloads">Downloads</string>
-  <string name="set_downloads_footer">Videos and images go to OmniGet in Photos, audio goes to the OmniGet folder in Music</string>
+  <string name="set_downloads_footer">Videos and images go to ArcGet in Photos, audio goes to the ArcGet folder in Music</string>
   <string name="set_save_to">Save to</string>
   <string name="set_save_to_value">Photos and Music</string>
   <string name="set_quality">Default quality</string>
@@ -241,7 +241,7 @@
   <string name="lic_use_fonts">Fonts</string>
   <string name="lic_use_icons">Icons</string>
   <string name="lic_use_sites">Site icons</string>
-  <string name="share_title">OmniGet</string>
+  <string name="share_title">ArcGet</string>
   <string name="share_to">Download to</string>
   <string name="share_to_mac">Computer</string>
   <string name="share_to_phone">Phone</string>
@@ -271,7 +271,7 @@
   <string name="notify_channel">Download progress</string>
   <string name="notify_queued">Queued · %1$d</string>
   <string name="notify_quota_title">Today’s background download time is used up</string>
-  <string name="notify_quota_text">Android allows 6 hours of background downloading a day. Open OmniGet to continue; what’s downloaded so far is kept</string>
+  <string name="notify_quota_text">Android allows 6 hours of background downloading a day. Open ArcGet to continue; what’s downloaded so far is kept</string>
   <!-- Remote control of the computer -->
   <string name="job_waiting_mac">Waiting for the computer · sent when you’re back on the same Wi-Fi</string>
   <string name="pair_no_camera">No camera access. Turn it on in system settings, or read the code from an image or enter the 6 digits</string>

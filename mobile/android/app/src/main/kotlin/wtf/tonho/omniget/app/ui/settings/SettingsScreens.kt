@@ -213,7 +213,7 @@ private fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit) {
 private data class License(val name: String, val license: String, @StringRes val use: Int)
 
 private val LICENSES = listOf(
-  License("OmniGet", "AGPL-3.0", R.string.lic_use_app),
+  License("ArcGet", "AGPL-3.0", R.string.lic_use_app),
   License("yt-dlp", "Unlicense", R.string.lic_use_ytdlp),
   License("FFmpeg", "LGPL 2.1", R.string.lic_use_ffmpeg),
   License("Python", "PSF", R.string.lic_use_python),
@@ -233,7 +233,7 @@ fun AboutScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
       OmniGetLogo(size = 72.dp)
       Spacer(Modifier.height(14.dp))
-      Text("OmniGet", style = OmniGetType.title2.copy(fontWeight = FontWeight.Bold))
+      Text("ArcGet", style = OmniGetType.title2.copy(fontWeight = FontWeight.Bold))
       Spacer(Modifier.height(4.dp))
       Text(str(R.string.about_version, BuildConfig.VERSION_NAME), style = OmniGetType.subheadline, color = Palette.ink3)
       Spacer(Modifier.height(10.dp))

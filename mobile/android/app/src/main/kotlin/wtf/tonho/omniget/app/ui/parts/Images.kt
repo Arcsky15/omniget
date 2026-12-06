@@ -62,7 +62,7 @@ object Covers {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 15_000
-        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) OmniGet")
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) ArcGet")
         c.inputStream.use { input ->
           val tmp = File(dir, "$name.part")
           tmp.outputStream().use { input.copyTo(it) }

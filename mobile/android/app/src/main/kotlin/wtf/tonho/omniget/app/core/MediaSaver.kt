@@ -86,7 +86,7 @@ object MediaSaver {
           }
         } else {
           val dirType = when (place) { Place.Music -> Environment.DIRECTORY_MUSIC; Place.Pictures -> Environment.DIRECTORY_PICTURES; Place.Movies -> Environment.DIRECTORY_MOVIES }
-          val dir = File(app.getExternalFilesDir(dirType), "OmniGet").apply { mkdirs() }
+          val dir = File(app.getExternalFilesDir(dirType), "ArcGet").apply { mkdirs() }
           val dst = unique(dir, src.name)
           if (!src.renameTo(dst)) { src.copyTo(dst); src.delete() }
           prefs.edit { putString("file:$id", dst.path); putString("place:$id", place.name); if (remoteKey != null) putString(remoteKey, Uri.fromFile(dst).toString()) }
@@ -108,7 +108,7 @@ object MediaSaver {
       Place.Pictures -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
       Place.Music -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
     }
-    val rel = when (place) { Place.Movies -> Environment.DIRECTORY_MOVIES; Place.Pictures -> Environment.DIRECTORY_PICTURES; Place.Music -> Environment.DIRECTORY_MUSIC } + "/OmniGet"
+    val rel = when (place) { Place.Movies -> Environment.DIRECTORY_MOVIES; Place.Pictures -> Environment.DIRECTORY_PICTURES; Place.Music -> Environment.DIRECTORY_MUSIC } + "/ArcGet"
     val values = ContentValues().apply {
       put(MediaStore.MediaColumns.DISPLAY_NAME, src.name)
       put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(src.name, a.kind))
@@ -194,7 +194,7 @@ object MediaSaver {
           renamed.delete()
         } else {
           val dirType = when (place) { Place.Music -> Environment.DIRECTORY_MUSIC; Place.Pictures -> Environment.DIRECTORY_PICTURES; Place.Movies -> Environment.DIRECTORY_MOVIES }
-          val dst = unique(File(app.getExternalFilesDir(dirType), "OmniGet").apply { mkdirs() }, name)
+          val dst = unique(File(app.getExternalFilesDir(dirType), "ArcGet").apply { mkdirs() }, name)
           if (!src.renameTo(dst)) { src.copyTo(dst); src.delete() }
           prefs.edit { putString(key, Uri.fromFile(dst).toString()) }
         }
