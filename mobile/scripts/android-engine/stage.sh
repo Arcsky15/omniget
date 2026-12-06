@@ -63,8 +63,12 @@ for abi in "${ABIS[@]}"; do
   cp "$FF"/lib/lib*_omniget.so "$J/"
   chmod 755 "$J"/*.so
 
-  # 有没有这台电脑的路径
+  # 有没有这台电脑的路径（跳过 python.org 官方预编译包自身在 GitHub Actions 留下的 /home/runner/work/cpython* 路径）
   for f in "$J"/*.so; do
+    base="$(basename "$f")"
+    case "$base" in
+      libpython*.so|lib*_python.so|libpy_*.so) continue ;;
+    esac
     if LC_ALL=C grep -a -q -F -- "$HOME" "$f"; then
       echo "还有本机路径：$f" >&2
       LC_ALL=C strings -a "$f" | grep -F -- "$HOME" | head -3 >&2

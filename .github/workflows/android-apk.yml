@@ -92,11 +92,12 @@ jobs:
         with:
           workspaces: './mobile'
 
-      - name: Cache Android engine source downloads
+      - name: Cache built Android download engine stage
+        id: cache-engine-stage
         uses: actions/cache@v4
         with:
-          path: mobile/target/android-engine/dl
-          key: android-engine-dl-${{ hashFiles('mobile/scripts/android-engine/env.sh') }}
+          path: mobile/target/android-engine/stage
+          key: android-engine-stage-v1-${{ hashFiles('mobile/scripts/android-engine/**', 'mobile/android/engine/src/main/native/**', 'mobile/android/engine/src/main/python/**') }}
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -108,6 +109,7 @@ jobs:
           chmod +x mobile/android/gradlew
 
       - name: Build Android download engine (Python, yt-dlp, QuickJS, FFmpeg)
+        if: steps.cache-engine-stage.outputs.cache-hit != 'true'
         run: bash mobile/scripts/android-engine/build.sh
 
       - name: Build Rust Android core & UniFFI Kotlin bindings
